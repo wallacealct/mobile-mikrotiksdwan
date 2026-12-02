@@ -20,6 +20,8 @@ const config: ExpoConfig = {
   android: {
     // Identificador permanente na Play Store: igual no EAS (credenciais) e no app Android do Firebase.
     package: 'com.mikrotiksdwan.alertmonitor',
+    // Config do cliente FCM (não é a chave privada; essa fica só nas credenciais do EAS).
+    googleServicesFile: './google-services.json',
     adaptiveIcon: {
       backgroundColor: '#FF7707',
       foregroundImage: './assets/images/android-icon-foreground.png',

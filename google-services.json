@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1376358785",
+    "project_id": "mobile-pwa-d0d4d",
+    "storage_bucket": "mobile-pwa-d0d4d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1376358785:android:7f07861bb56b7ed7ecd880",
+        "android_client_info": {
+          "package_name": "com.mikrotiksdwan.alertmonitor"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDf3L2eEQxikiOvTr38orCoWutLEB_jgB8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
