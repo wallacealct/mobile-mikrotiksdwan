@@ -1,0 +1,68 @@
+import type { ExpoConfig } from 'expo/config';
+
+// URL da API por ambiente. Produção por padrão; staging deve ser configurado à parte
+// (nunca misturar ambientes). Não usar arquivos .env aqui.
+const DEFAULT_API_URL = 'https://api-region1.mikrotiksdwan.com/api/';
+
+const config: ExpoConfig = {
+  name: 'Alert Monitor',
+  slug: 'mobile-mikrotiksdwan',
+  owner: 'wallacealct',
+  version: '1.0.0',
+  orientation: 'portrait',
+  icon: './assets/images/icon.png',
+  scheme: 'alertmonitor',
+  userInterfaceStyle: 'automatic',
+  ios: {
+    icon: './assets/expo.icon',
+    bundleIdentifier: 'com.mikrotiksdwan.alertmonitor',
+  },
+  android: {
+    // Identificador permanente na Play Store: igual no EAS (credenciais) e no app Android do Firebase.
+    package: 'com.mikrotiksdwan.alertmonitor',
+    adaptiveIcon: {
+      backgroundColor: '#FF7707',
+      foregroundImage: './assets/images/android-icon-foreground.png',
+      backgroundImage: './assets/images/android-icon-background.png',
+      monochromeImage: './assets/images/android-icon-monochrome.png',
+    },
+    predictiveBackGestureEnabled: false,
+  },
+  web: {
+    // SPA: SecureStore/localStorage não existem em renderização no servidor.
+    output: 'single',
+    favicon: './assets/images/favicon.png',
+  },
+  plugins: [
+    'expo-router',
+    [
+      'expo-splash-screen',
+      {
+        backgroundColor: '#FF7707',
+        image: './assets/images/splash-icon.png',
+        imageWidth: 76,
+      },
+    ],
+    'expo-secure-store',
+    'expo-localization',
+    'expo-font',
+    // Só tocamos um som curto com o app aberto: sem microfone e sem reprodução em segundo plano.
+    [
+      'expo-audio',
+      { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: false },
+    ],
+    // Push remoto exige development build (o Expo Go no Android não recebe).
+    ['expo-notifications', { color: '#FF7707', defaultChannel: 'alerts' }],
+  ],
+  experiments: {
+    typedRoutes: true,
+    reactCompiler: true,
+  },
+  extra: {
+    apiUrl: DEFAULT_API_URL,
+    // Projeto EAS @wallacealct/mobile-mikrotiksdwan (criado com `eas init` em 02/12/2026).
+    eas: { projectId: 'b88cc5e6-6b0a-4dec-830b-98b84a1817ab' },
+  },
+};
+
+export default config;
