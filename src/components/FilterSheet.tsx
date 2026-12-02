@@ -55,7 +55,7 @@ function FilterForm({ companies, filters, onApply, onClose }: Omit<Props, 'visib
   const availableIds = companies.map((c) => c.id);
 
   // Estado inicial = o que está valendo agora (empresas efetivas, não o valor cru salvo).
-  const [companyIds, setCompanyIds] = useState<number[]>(() =>
+  const [companyIds, setCompanyIds] = useState<string[]>(() =>
     getEffectiveCompanyIds(filters.companyIds, availableIds),
   );
   const [categories, setCategories] = useState<AlertCategory[]>(filters.categories);
@@ -65,7 +65,7 @@ function FilterForm({ companies, filters, onApply, onClose }: Omit<Props, 'visib
   const allCompanies = companyIds.length === availableIds.length && availableIds.length > 0;
   const subtypeOptions = getSubtypeOptions(categories);
 
-  function toggleCompany(id: number) {
+  function toggleCompany(id: string) {
     setError(false);
     setCompanyIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   }
@@ -94,7 +94,7 @@ function FilterForm({ companies, filters, onApply, onClose }: Omit<Props, 'visib
       return;
     }
     onApply({
-      companyIds: [...companyIds].sort((a, b) => a - b),
+      companyIds: [...companyIds].sort(),
       categories,
       subtypes: pruneSubtypes(categories, subtypes),
     });

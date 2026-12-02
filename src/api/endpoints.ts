@@ -21,7 +21,7 @@ export const api: ApiClient = createApiClient({
 
 type DataEnvelope<T> = { data?: T; message?: string };
 
-export type Company = { id: number; name: string };
+export type Company = { id: string; name: string };
 
 /** POST auth/login. Guarda só os campos da whitelist de `sessionFromLoginData`. */
 export async function login(email: string, password: string): Promise<Session> {
@@ -74,12 +74,13 @@ export async function getCompanies(): Promise<Company[]> {
   const list = Array.isArray(res?.data) ? res.data : [];
   return list
     .filter((c): c is Record<string, unknown> => !!c && typeof c === 'object')
-    .map((c) => ({ id: Number(c.id), name: typeof c.name === 'string' ? c.name : String(c.id) }))
-    .filter((c) => !Number.isNaN(c.id));
+    // O id da empresa é UUID (string). Nunca converter para número (viraria NaN).
+    .map((c) => ({ id: String(c.id ?? '').trim(), name: typeof c.name === 'string' ? c.name : String(c.id) }))
+    .filter((c) => c.id !== '');
 }
 
 /** POST notification/company. Devolve só os alertas com status == 1 (ativos ou dispensados). */
-export async function getAlerts(companyIds: readonly number[]): Promise<Alert[]> {
+export async function getAlerts(companyIds: readonly string[]): Promise<Alert[]> {
   if (companyIds.length === 0) return [];
   const res = await api.request<DataEnvelope<Alert[]>>('notification/company', {
     method: 'POST',

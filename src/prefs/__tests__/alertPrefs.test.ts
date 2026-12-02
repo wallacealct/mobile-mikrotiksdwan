@@ -56,11 +56,12 @@ describe('load/save', () => {
   });
 
   it('persists and reads back', async () => {
-    await saveFilters({ companyIds: [3, 1], categories: ['hardware'], subtypes: [7] });
+    const ids = ['b73d7a20-a33c-42ea-a0c4-5fe67151babb', '03fc1885-d98f-40e7-bc54-c8647aa4612b'];
+    await saveFilters({ companyIds: ids, categories: ['hardware'], subtypes: [7] });
     await savePollInterval(600000);
     await saveSoundEnabled(false);
     await expect(loadAlertPrefs()).resolves.toEqual({
-      filters: { companyIds: [3, 1], categories: ['hardware'], subtypes: [7] },
+      filters: { companyIds: ids, categories: ['hardware'], subtypes: [7] },
       pollInterval: 600000,
       soundEnabled: false,
     });

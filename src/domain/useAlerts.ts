@@ -9,7 +9,7 @@ import { useAlertPrefs } from '@/prefs/AlertPrefsContext';
 export const queryKeys = {
   companies: ['companies'] as const,
   alertsRoot: ['alerts'] as const,
-  alerts: (companyIds: readonly number[]) => ['alerts', companyIds] as const,
+  alerts: (companyIds: readonly string[]) => ['alerts', companyIds] as const,
 };
 
 export function useCompanies() {

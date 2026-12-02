@@ -166,6 +166,7 @@ export function sortAlertsByDateDesc<T extends Pick<Alert, 'date_start' | 'id'>>
     const da = parseApiDate(a.date_start)?.getTime() ?? 0;
     const db = parseApiDate(b.date_start)?.getTime() ?? 0;
     if (db !== da) return db - da;
-    return Number(b.id) - Number(a.id);
+    // Desempate estável por id; funciona com id numérico ou UUID.
+    return String(b.id).localeCompare(String(a.id), undefined, { numeric: true });
   });
 }

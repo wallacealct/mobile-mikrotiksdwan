@@ -9,7 +9,7 @@ import {
 
 export type AlertFilters = {
   /** IDs escolhidos no filtro. `null` = nada salvo ainda (todas as empresas). */
-  companyIds: number[] | null;
+  companyIds: string[] | null;
   /** Categorias ("tipos"). Vazio = todas. */
   categories: AlertCategory[];
   /** Subtipos (campo `type`). Vazio = todos. */
@@ -58,17 +58,17 @@ export function pruneSubtypes(categories: readonly AlertCategory[], subtypes: re
  * logout e a API não valida se `companies[]` pertence a quem chama. Interseção vazia → todas.
  */
 export function getEffectiveCompanyIds(
-  selected: readonly number[] | null,
-  available: readonly number[],
-): number[] {
+  selected: readonly string[] | null,
+  available: readonly string[],
+): string[] {
   const availableSet = new Set(available);
   const chosen = (selected ?? []).filter((id) => availableSet.has(id));
   const ids = chosen.length > 0 ? chosen : [...availableSet];
-  return [...new Set(ids)].sort((a, b) => a - b);
+  return [...new Set(ids)].sort();
 }
 
 /** Há filtro ativo? (empresas efetivas ≠ todas, ou alguma categoria/subtipo marcado). */
-export function isFilterActive(filters: AlertFilters, available: readonly number[]): boolean {
+export function isFilterActive(filters: AlertFilters, available: readonly string[]): boolean {
   const effective = getEffectiveCompanyIds(filters.companyIds, available);
   const allCount = new Set(available).size;
   return effective.length < allCount || filters.categories.length > 0 || filters.subtypes.length > 0;
@@ -78,7 +78,7 @@ export function isFilterActive(filters: AlertFilters, available: readonly number
 export function filterAlerts<T extends Pick<Alert, 'company_id' | 'category' | 'type'>>(
   alerts: readonly T[],
   filters: Pick<AlertFilters, 'categories' | 'subtypes'>,
-  companyIds?: readonly number[],
+  companyIds?: readonly string[],
 ): T[] {
   const companies = companyIds && companyIds.length > 0 ? new Set(companyIds.map(String)) : null;
   const categories = new Set<string>(filters.categories);
@@ -101,6 +101,16 @@ function toIntList(value: unknown): number[] {
   return [...new Set(value.map(Number).filter((n) => Number.isInteger(n)))];
 }
 
+/** Ids de empresa são UUIDs (texto): aceita string não vazia; número salvo por versão antiga vira texto. */
+function toIdList(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const ids = value
+    .filter((v) => typeof v === 'string' || typeof v === 'number')
+    .map((v) => String(v).trim())
+    .filter((v) => v !== '');
+  return [...new Set(ids)];
+}
+
 /** Lê o JSON salvo, descartando qualquer valor inválido. */
 export function parseFilters(raw: string | null): AlertFilters {
   if (!raw) return EMPTY_FILTERS;
@@ -112,7 +122,7 @@ export function parseFilters(raw: string | null): AlertFilters {
   }
   if (!data || typeof data !== 'object') return EMPTY_FILTERS;
   const d = data as Record<string, unknown>;
-  const companyIds = toIntList(d.companyIds);
+  const companyIds = toIdList(d.companyIds);
   const categories = Array.isArray(d.categories)
     ? [...new Set(d.categories.filter((c): c is AlertCategory => VALID_CATEGORIES.includes(String(c))))]
     : [];

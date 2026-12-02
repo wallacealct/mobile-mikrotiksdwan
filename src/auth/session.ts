@@ -4,11 +4,11 @@ import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
 export type Session = {
-  id: number;
+  id: string;
   name: string;
   email: string;
   profile_id: number | null;
-  company_id: number | null;
+  company_id: string | null;
   company_name: string | null;
   token: string;
 };
@@ -62,6 +62,13 @@ function toNumberOrNull(value: unknown): number | null {
   return value === null || value === undefined || value === '' || Number.isNaN(n) ? null : n;
 }
 
+/** Ids de usuário/empresa são UUIDs (texto); aceita número legado e devolve sempre texto. */
+function toIdOrNull(value: unknown): string | null {
+  if (typeof value !== 'string' && typeof value !== 'number') return null;
+  const s = String(value).trim();
+  return s === '' ? null : s;
+}
+
 /**
  * Monta a sessão a partir da resposta do login com uma lista FECHADA de campos.
  * Nunca espalhar `data`: a resposta traz two_factor_secret e two_factor_recovery_codes.
@@ -71,11 +78,11 @@ export function sessionFromLoginData(data: unknown): Session | null {
   const d = data as Record<string, unknown>;
   if (typeof d.token !== 'string' || d.token === '') return null;
   return {
-    id: Number(d.id),
+    id: toIdOrNull(d.id) ?? '',
     name: typeof d.name === 'string' ? d.name : '',
     email: typeof d.email === 'string' ? d.email : '',
     profile_id: toNumberOrNull(d.profile_id),
-    company_id: toNumberOrNull(d.company_id),
+    company_id: toIdOrNull(d.company_id),
     company_name: typeof d.company_name === 'string' ? d.company_name : null,
     token: d.token,
   };
