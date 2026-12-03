@@ -14,7 +14,7 @@ const config: ExpoConfig = {
   scheme: 'alertmonitor',
   userInterfaceStyle: 'automatic',
   ios: {
-    icon: './assets/expo.icon',
+    icon: './assets/images/icon.png',
     bundleIdentifier: 'com.mikrotiksdwan.alertmonitor',
   },
   android: {
@@ -23,7 +23,7 @@ const config: ExpoConfig = {
     // Config do cliente FCM (não é a chave privada; essa fica só nas credenciais do EAS).
     googleServicesFile: './google-services.json',
     adaptiveIcon: {
-      backgroundColor: '#FF7707',
+      backgroundColor: '#000000',
       foregroundImage: './assets/images/android-icon-foreground.png',
       backgroundImage: './assets/images/android-icon-background.png',
       monochromeImage: './assets/images/android-icon-monochrome.png',
@@ -40,9 +40,10 @@ const config: ExpoConfig = {
     [
       'expo-splash-screen',
       {
-        backgroundColor: '#FF7707',
+        // Fundo preto, como o ícone: o traço laranja não apareceria sobre fundo laranja.
+        backgroundColor: '#000000',
         image: './assets/images/splash-icon.png',
-        imageWidth: 76,
+        imageWidth: 200,
       },
     ],
     'expo-secure-store',
@@ -54,7 +55,11 @@ const config: ExpoConfig = {
       { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: false },
     ],
     // Push remoto exige development build (o Expo Go no Android não recebe).
-    ['expo-notifications', { color: '#FF7707', defaultChannel: 'alerts' }],
+    // `icon`: silhueta branca e vazada (o Android pinta o ícone pequeno da barra com `color`).
+    [
+      'expo-notifications',
+      { icon: './assets/images/notification-icon.png', color: '#FF7707', defaultChannel: 'alerts' },
+    ],
   ],
   experiments: {
     typedRoutes: true,
