@@ -8,20 +8,22 @@ import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { useAuth } from '@/auth/AuthContext';
-import { setLanguagePreference, SUPPORTED_LANGUAGES, type LanguagePreference } from '@/i18n';
+import { setLanguagePreference, SUPPORTED_LANGUAGES, type Language } from '@/i18n';
 import { isPushEnabled, registerForPush, setPushEnabled as applyPushEnabled } from '@/push/register';
 import { POLL_INTERVAL_OPTIONS } from '@/prefs/alertPrefs';
 import { useAlertPrefs } from '@/prefs/AlertPrefsContext';
-import { getPref } from '@/prefs/storage';
-import { useAppTheme, type ThemePreference } from '@/theme/ThemeContext';
-import { radius, spacing } from '@/theme/tokens';
+import { useAppTheme } from '@/theme/ThemeContext';
+import { radius, spacing, type ColorScheme } from '@/theme/tokens';
 
 export default function SettingsScreen() {
-  const { t } = useTranslation();
-  const { colors, preference, setPreference } = useAppTheme();
+  const { t, i18n } = useTranslation();
+  const { colors, scheme, setPreference } = useAppTheme();
   const { session, logout } = useAuth();
   const { pollInterval, setPollInterval, soundEnabled, setSoundEnabled } = useAlertPrefs();
-  const [language, setLanguage] = useState<LanguagePreference>('system');
+  // Mostra o idioma em uso (o do aparelho, enquanto nada foi escolhido); sem opção "Sistema".
+  const language: Language = (SUPPORTED_LANGUAGES as readonly string[]).includes(i18n.language)
+    ? (i18n.language as Language)
+    : 'en';
   const [loggingOut, setLoggingOut] = useState(false);
   const [pushEnabled, setPushEnabled] = useState(true);
 
@@ -35,16 +37,7 @@ export default function SettingsScreen() {
     void applyPushEnabled(value);
   }
 
-  useEffect(() => {
-    getPref('language').then((saved) => {
-      if (saved && (SUPPORTED_LANGUAGES as readonly string[]).includes(saved)) {
-        setLanguage(saved as LanguagePreference);
-      }
-    });
-  }, []);
-
-  function changeLanguage(value: LanguagePreference) {
-    setLanguage(value);
+  function changeLanguage(value: Language) {
     // Re-registra depois de salvar o idioma, para a API enviar o push no idioma novo.
     void setLanguagePreference(value).then(() => registerForPush());
   }
@@ -77,13 +70,10 @@ export default function SettingsScreen() {
           <AppText variant="label" muted>
             {t('settings.language')}
           </AppText>
-          <SegmentedControl<LanguagePreference>
+          <SegmentedControl<Language>
             value={language}
             onChange={changeLanguage}
-            options={[
-              { value: 'system', label: t('settings.languageSystem') },
-              ...SUPPORTED_LANGUAGES.map((lng) => ({ value: lng, label: t(`languages.${lng}`) })),
-            ]}
+            options={SUPPORTED_LANGUAGES.map((lng) => ({ value: lng, label: t(`languages.${lng}`) }))}
           />
         </View>
 
@@ -91,11 +81,10 @@ export default function SettingsScreen() {
           <AppText variant="label" muted>
             {t('settings.theme')}
           </AppText>
-          <SegmentedControl<ThemePreference>
-            value={preference}
+          <SegmentedControl<ColorScheme>
+            value={scheme}
             onChange={setPreference}
             options={[
-              { value: 'system', label: t('settings.themeSystem') },
               { value: 'light', label: t('settings.themeLight') },
               { value: 'dark', label: t('settings.themeDark') },
             ]}
