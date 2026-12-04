@@ -57,6 +57,11 @@ function AlertCardBase({ alert, onToggle, onShare, busy }: Props) {
       ref={swipeRef}
       enabled={!busy}
       friction={1.5}
+      // O swipe só assume o gesto depois de ~28 px na horizontal (padrão da lib: 10). Assim a
+      // rolagem vertical, mesmo um pouco na diagonal, não é roubada e a lista não "trava".
+      dragOffsetFromRight={-28}
+      // Não há ação à esquerda: um valor alto impede o swipe de ativar ao arrastar para a direita.
+      dragOffsetFromLeft={10_000}
       rightThreshold={80}
       overshootRight={false}
       renderRightActions={renderRightActions}
