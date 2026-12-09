@@ -23,11 +23,14 @@ type DataEnvelope<T> = { data?: T; message?: string };
 
 export type Company = { id: string; name: string };
 
-/** POST auth/login. Guarda só os campos da whitelist de `sessionFromLoginData`. */
-export async function login(email: string, password: string): Promise<Session> {
-  const res = await api.request<DataEnvelope<unknown>>('auth/login', {
+/**
+ * POST auth/app-login/exchange: troca o código do QR (uso único, 90 s) por uma sessão.
+ * Rota pública na API. Guarda só os campos da whitelist de `sessionFromLoginData`.
+ */
+export async function loginWithCode(code: string): Promise<Session> {
+  const res = await api.request<DataEnvelope<unknown>>('auth/app-login/exchange', {
     method: 'POST',
-    body: { email, password },
+    body: { code },
     auth: false,
   });
   const session = sessionFromLoginData(res?.data);

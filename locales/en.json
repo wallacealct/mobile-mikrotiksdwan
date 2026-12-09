@@ -1,0 +1,5 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "The app uses the camera to scan the login QR code shown on the dashboard."
+  }
+}

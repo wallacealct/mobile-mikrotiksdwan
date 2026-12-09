@@ -1,0 +1,5 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "O app usa a câmera para ler o QR code de login exibido no painel."
+  }
+}

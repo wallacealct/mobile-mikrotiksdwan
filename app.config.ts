@@ -16,6 +16,14 @@ const config: ExpoConfig = {
   ios: {
     icon: './assets/images/icon.png',
     bundleIdentifier: 'com.mikrotiksdwan.alertmonitor',
+    // Necessário para o texto da permissão da câmera sair no idioma do aparelho (ver `locales`).
+    infoPlist: { CFBundleAllowMixedLocalizations: true },
+  },
+  // Textos nativos localizados (permissão da câmera no iOS). Gravados em InfoPlist.strings no prebuild.
+  locales: {
+    'pt-BR': './locales/pt-BR.json',
+    en: './locales/en.json',
+    es: './locales/es.json',
   },
   android: {
     // Identificador permanente na Play Store: igual no EAS (credenciais) e no app Android do Firebase.
@@ -53,6 +61,15 @@ const config: ExpoConfig = {
     [
       'expo-audio',
       { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: false },
+    ],
+    // Câmera só para ler o QR de login. Sem microfone. O texto iOS vem de `locales` (padrão em inglês).
+    [
+      'expo-camera',
+      {
+        cameraPermission: 'The app uses the camera to scan the login QR code.',
+        microphonePermission: false,
+        recordAudioAndroid: false,
+      },
     ],
     // Push remoto exige development build (o Expo Go no Android não recebe).
     // `icon`: silhueta branca e vazada (o Android pinta o ícone pequeno da barra com `color`).
